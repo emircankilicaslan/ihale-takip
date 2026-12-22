@@ -217,6 +217,10 @@ public class IhaleServisi {
     public IhaleYaniti ilanEt(Kullanici k, Long id, LocalDate ilanTarihi, LocalDate ihaleTarihi) {
         Ihale i = bul(id);
         durumBekle(i, IhaleDurumu.ONAYLANDI);
+        // Geriye tarihli ilan, asgari ilan süresini fiilen ortadan kaldırır.
+        if (ilanTarihi.isBefore(LocalDate.now(clock))) {
+            throw new IsKuraliIhlali("İlan tarihi bugünden önce olamaz: " + ilanTarihi);
+        }
         IsGunuTakvimi takvim = takvim();
         int asgari = kurallar.ilanSuresiGun().get(i.getUsul());
         LocalDate enErken = takvim.enErkenIhaleTarihi(ilanTarihi, asgari);
