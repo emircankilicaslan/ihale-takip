@@ -1,6 +1,8 @@
 // Çalışan uygulamaya, API üzerinden, kurgusal ama gerçekçi ihale verisi yükler.
-// Hiçbir kural atlanmaz: her adım, gerçek kullanıcıların yaptığı gibi sunucu kurallarından geçer.
+// Her adım, gerçek kullanıcıların yaptığı gibi sunucu kurallarından geçer. Tek istisna: süresi dolmuş ihale örnekleri
+// için ilan ve ihale tarihleri, bu geçici veritabanında doğrudan SQL ile geçmişe alınır (API geriye tarihli ilanı reddeder).
 import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 
 const BASE = process.env.BASE || 'http://localhost:8080';
 const SIFRE = process.env.DEMO_SIFRE;
@@ -65,6 +67,18 @@ const ilan = (id, ilanTarihi, ihaleTarihi) =>
 const teklif = (id, istekliAdi, vergiNo, tutar) =>
   api('POST', `/api/ihaleler/${id}/teklifler`, t.uzman, { istekliAdi, vergiNo, tutar });
 
+// Bugün ilan edilmiş bir ihalenin tarihlerini geçmişe alır; yalnızca örnek veri için.
+function tarihleriGecmiseAl(id, ilanTarihi, ihaleTarihi) {
+  const kapsayici = process.env.ORACLE_KAPSAYICI
+    || execFileSync('docker', ['ps', '-q', '--filter', 'ancestor=gvenzl/oracle-free:23-slim-faststart']).toString().trim().split('\n')[0];
+  if (!kapsayici) throw new Error('Oracle konteyneri bulunamadı; ORACLE_KAPSAYICI ile adını verin');
+  const baglanti = `${process.env.DB_USER || 'ihale'}/${process.env.DB_PASSWORD}@//localhost/FREEPDB1`;
+  execFileSync('docker', ['exec', '-i', kapsayici, 'sqlplus', '-s', '-L', baglanti], {
+    input: `WHENEVER SQLERROR EXIT FAILURE\nUPDATE ihale SET ilan_tarihi = DATE '${ilanTarihi}', ihale_tarihi = DATE '${ihaleTarihi}' WHERE id = ${Number(id)};\nCOMMIT;\nEXIT\n`,
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
+}
+
 // 1) Taslak
 await ihale('taslak', 'Kampüs B Blok Cephe Yenileme İşi', 'ACIK', 'YAPIM', 14200000, 'TEKNIK');
 
@@ -95,10 +109,11 @@ await teklif(arac, 'Mavi Yol Kiralama Ltd. Şti.', '3698521470', 980000);
 const lisans = await ihale('kararlandi', 'Kurumsal Yazılım Lisans Yenileme', 'BELLI_ISTEKLILER', 'HIZMET', 960000, 'BIDB');
 await onayaGonder(lisans);
 await onayla(lisans, 'baskan');
-await ilan(lisans, ekle(bugun, -15), bugun);
+await ilan(lisans, bugun, ilkIsGunu(ekle(bugun, 10)));
 const l1 = await teklif(lisans, 'Kuzeyışık Yazılım Ltd. Şti.', '1597534682', 700000);
 const l2 = await teklif(lisans, 'Doğubatı Bilgi Teknolojileri A.Ş.', '9514728360', 745000);
 await teklif(lisans, 'Merkez Çözüm Danışmanlık Ltd. Şti.', '8523697410', 810000);
+tarihleriGecmiseAl(lisans, ekle(bugun, -15), bugun);
 await api('POST', `/api/ihaleler/${lisans}/degerlendirmeye-al`, t.komisyon);
 await api('POST', `/api/ihaleler/${lisans}/teklifler/${l2.id}/ret`, t.komisyon,
   { gerekce: 'Teknik şartnamede istenen destek seviyesi karşılanmamaktadır.' });
@@ -108,11 +123,12 @@ await api('POST', `/api/ihaleler/${lisans}/karar`, t.komisyon, { teklifId: l1.id
 const sunucu = await ihale('degerlendirme', 'Sunucu ve Depolama Altyapısı Yenileme', 'ACIK', 'MAL', 2450000, 'BIDB');
 await onayaGonder(sunucu);
 await onayla(sunucu, 'baskan');
-await ilan(sunucu, ekle(bugun, -20), bugun);
+await ilan(sunucu, bugun, ilkIsGunu(ekle(bugun, 15)));
 await teklif(sunucu, 'Anadolu Sistem Entegrasyon A.Ş.', '4561237890', 1320000); // yaklaşık maliyetin %70'inin altı
 await teklif(sunucu, 'Başkent Veri Çözümleri Ltd. Şti.', '2589631470', 1980000);
 await teklif(sunucu, 'Marmara Bilişim Altyapı A.Ş.', '7894561230', 2150000);
 await teklif(sunucu, 'Ege Teknoloji Sistemleri Ltd. Şti.', '3216549870', 2390000);
+tarihleriGecmiseAl(sunucu, ekle(bugun, -20), bugun);
 await api('POST', `/api/ihaleler/${sunucu}/degerlendirmeye-al`, t.uzman);
 
 // 8) Kilitli hesap örneği: art arda 5 hatalı giriş (kullanıcı yönetimi ekranında "Kilitli" rozeti görünür)

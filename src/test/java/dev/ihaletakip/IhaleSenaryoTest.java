@@ -150,6 +150,16 @@ class IhaleSenaryoTest extends EntegrasyonTemeli {
     }
 
     @Test
+    void geriyeTarihliIlanReddedilir() throws Exception {
+        long id = ihaleOlustur("t_sorumlu", "400000");
+        gonder("t_sorumlu", "/api/ihaleler/" + id + "/onaya-gonder", null).andExpect(status().isOk());
+        gonder("t_mudur", "/api/ihaleler/" + id + "/onayla", null).andExpect(status().isOk());
+        // Bugün 2 Mart: 1 Mart tarihli ilan, süre yeterli görünse de reddedilir
+        gonder("t_uzman", "/api/ihaleler/" + id + "/ilan", "{\"ilanTarihi\":\"2026-03-01\",\"ihaleTarihi\":\"2026-03-17\"}")
+                .andExpect(status().isUnprocessableEntity());
+    }
+
+    @Test
     void ilanSuresiTakvimGunuOlarakHesaplanir() throws Exception {
         long id = ihaleOlustur("t_sorumlu", "400000");
         gonder("t_sorumlu", "/api/ihaleler/" + id + "/onaya-gonder", null).andExpect(status().isOk());

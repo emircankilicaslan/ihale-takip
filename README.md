@@ -9,7 +9,7 @@ Kamu ihale süreçlerini baştan sona izleyen REST API ve web arayüzü: taslakt
 
 ![Genel bakış](docs/screenshots/arayuz-genel-bakis.jpg)
 
-> **Doğrulama:** Her push'ta GitHub Actions, Oracle Free servis konteynerine karşı **292 test** (birim ve uçtan uca; parametrik testlerin her senaryosu ayrı sayılır) çalıştırır.
+> **Doğrulama:** Her push'ta GitHub Actions, Oracle Free servis konteynerine karşı **300 test** (birim ve uçtan uca; parametrik testlerin her senaryosu ayrı sayılır) çalıştırır.
 >
 > **Mevzuat uyarısı:** Bu bir portfolyo/demo projesidir, hukuki danışmanlık değildir. Onay sınırları, ilan süreleri ve itiraz süresi **örnek değerlerdir** ve `application.yml` içinden ayarlanır; gerçek bir kurumda 4734 sayılı Kanun ve ilgili mevzuat ile doğrulanmalıdır. Kazanan seçimi "en düşük fiyat" olarak sadeleştirilmiştir.
 
@@ -92,7 +92,7 @@ TASLAK → ONAY_BEKLIYOR → ONAYLANDI → ILANDA → DEGERLENDIRMEDE → KARARL
 | :--- | :--- |
 | **Onay kademesi** | Yaklaşık maliyete göre 1/2/3. kademe; ihale, o kademe veya üstü onay seviyesindeki kullanıcı tarafından onaylanır. |
 | **Görev ayrılığı** | Kullanıcı kendi oluşturduğu ihaleyi onaylayamaz. Birim müdürü yalnızca kendi birimindeki ihaleyi onaylar. |
-| **İlan süresi** | İhale usulüne göre asgari ilan süresi geçmeden ihale tarihi verilemez; ihale tarihi iş günü olmalıdır. |
+| **İlan süresi** | İlan tarihi bugünden önce olamaz. İhale usulüne göre asgari ilan süresi geçmeden ihale tarihi verilemez; ihale tarihi iş günü olmalıdır. |
 | **Teklif süresi** | İlan tarihinden önce ve ihale tarihinden sonra teklif alınmaz; aynı istekli aynı ihaleye tek teklif verir. |
 | **Aşırı düşük teklif** | Yaklaşık maliyetin ayarlanan oranının altındaki teklif işaretlenir; komisyon açıklamayı kabul veya reddeder. |
 | **Karar** | Kazanan, uygun teklifler arasındaki en düşük teklif olmalı ve yaklaşık maliyeti aşmamalıdır. |
