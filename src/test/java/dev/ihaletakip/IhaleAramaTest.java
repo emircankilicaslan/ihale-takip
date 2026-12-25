@@ -70,6 +70,13 @@ class IhaleAramaTest extends EntegrasyonTemeli {
     }
 
     @Test
+    void aramaBuyukNoktaliIHarfiniBulur() throws Exception {
+        ihaleOlustur("İnternet Altyapısı Alımı", "ACIK", "MAL", "500000", bidb.getId());
+        liste("t_uzman", "ara", "İnternet").andExpect(jsonPath("$.totalElements").value(1));
+        liste("t_uzman", "ara", "İNTERNET").andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
     void aramaIhaleNumarasinaGoreYapilir() throws Exception {
         String no = JsonPath.read(govde(al("t_uzman", "/api/ihaleler/" + sunucuIhalesi)), "$.ihaleNo");
         liste("t_uzman", "ara", no).andExpect(jsonPath("$.totalElements").value(1))
