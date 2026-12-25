@@ -111,7 +111,8 @@ public class IhaleServisi {
                     metin = metin.substring(0, IhaleFiltre.EN_COK_ARAMA_UZUNLUGU);
                 }
                 // LIKE joker karakterleri (% ve _) ve kaçış karakteri kullanıcı girdisinde düz metin sayılır
-                String kalip = "%" + metin.toLowerCase(java.util.Locale.ROOT)
+                // Oracle LOWER("İ") düz "i" döner; Java ise iki karaktere çevirdiği için eşleşme kaçıyordu
+                String kalip = "%" + metin.replace('İ', 'i').toLowerCase(java.util.Locale.ROOT)
                         .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
                 p.add(cb.or(cb.like(cb.lower(kok.<String>get("ad")), kalip, '\\'),
                         cb.like(cb.lower(kok.<String>get("ihaleNo")), kalip, '\\')));
